@@ -1,0 +1,17 @@
+name = "axonforge-payment-relay"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "relay.axonforgesystems.tech", custom_domain = true }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "axonforge-ledger"
+database_id = "56513e4d-2f46-44dd-9b2f-2f367753061c"
+
+
+[observability.logs]
+enabled = true
+invocation_logs = true

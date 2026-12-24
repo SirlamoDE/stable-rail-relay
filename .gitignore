@@ -1,0 +1,4 @@
+.env
+ledger.db
+node_modules/
+.wrangler/
