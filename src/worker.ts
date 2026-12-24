@@ -79,12 +79,28 @@ export default {
     const url = new URL(request.url);
 
     // 1. Health & Service Identity
-    if (url.pathname === "/" || url.pathname === "/health") {
+    if (url.pathname === "/health") {
       return Response.json({
         service: "AxonForge Systems — Multi-Rail Payment & Webhook Relay",
         status: "operational",
         edge_region: request.cf?.colo ?? "global",
       });
+    }
+
+    if (url.pathname === "/" && request.method === "GET") {
+      const colo = String(request.cf?.colo ?? "EDGE");
+      return new Response(
+        `<!doctype html><html><head><meta charset="utf-8"><title>AxonForge Relay</title></head>
+        <body style="background:#0b0f19;color:#f8fafc;font-family:system-ui;max-width:680px;margin:60px auto;padding:20px">
+          <div style="color:#38bdf8;font-size:12px;letter-spacing:1px">AXONFORGE SYSTEMS · EDGE NODE ${colo}</div>
+          <h1 style="margin:8px 0">Multi-Rail Payment &amp; Webhook Relay</h1>
+          <p style="color:#94a3b8">ECDSA P-256 signature verification, atomic D1 idempotency, and double-entry reconciliation.</p>
+          <pre id="stats" style="background:#111827;border:1px solid #1f2937;padding:16px;border-radius:10px;color:#34d399">Loading live D1 ledger...</pre>
+          <p style="font-size:13px;color:#64748b">Endpoints: <code>GET /health</code> · <code>GET /audit/reconcile</code> · <code>POST /webhooks/circle</code></p>
+          <script>fetch('/audit/reconcile').then(r=>r.json()).then(d=>{document.getElementById('stats').textContent=JSON.stringify(d,null,2)})</script>
+        </body></html>`,
+        { headers: { "content-type": "text/html;charset=UTF-8" } }
+      );
     }
 
     // 2. Live Double-Entry Reconciliation Audit Endpoint
